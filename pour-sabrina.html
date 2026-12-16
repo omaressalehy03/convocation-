@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Official Summons: Sabrina, Esq.</title>
+<meta name="claude:search" content="A funny interactive love-letter quiz styled as a courtroom summons crossed with an anime scout regiment recruitment file. The No button runs away, she picks a date, and gets a printable signed date contract. Like a playful e-card or proposal page.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e9dfc8;--card:#f7f0de;--ink:#2b2a22;--green:#2f4a3a;--red:#a3261f;--gold:#b8860b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17201b;--card:#222c25;--ink:#efe6cf;--green:#6fa386;--gold:#e0b54a}}
+:root[data-theme="dark"]{--bg:#17201b;--card:#222c25;--ink:#efe6cf;--green:#6fa386;--gold:#e0b54a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;padding:16px}
+#app{width:100%;max-width:520px;background:var(--card);border:3px double var(--green);border-radius:6px;padding:26px 22px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25);position:relative;overflow:hidden}
+.wing{width:70px;height:40px;margin:0 auto 6px;display:block}
+.wing path{fill:var(--green)}
+.tag{letter-spacing:.25em;font-size:.72rem;color:var(--gold);text-transform:uppercase;margin:0 0 6px}
+h1{font-size:1.7rem;margin:.2rem 0 .8rem;color:var(--green);line-height:1.15}
+p{line-height:1.5;margin:.5rem 0}
+.mini{font-size:.85rem;opacity:.75;font-style:italic}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:18px;align-items:center;min-height:130px}
+button{font:inherit;font-size:1.05rem;padding:12px 20px;border-radius:4px;border:2px solid var(--green);background:var(--green);color:#fff;cursor:pointer;width:min(100%,340px)}
+[data-theme="dark"] button,button.ghost{color:inherit}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button:not(.ghost){color:#10170f}}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.dodge{transition:transform .25s ease}
+input[type=date]{font:inherit;font-size:1.1rem;padding:10px;border:2px solid var(--green);border-radius:4px;background:var(--card);color:var(--ink);width:min(100%,340px)}
+.fade{animation:in .5s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.stamp{display:inline-block;border:4px solid var(--red);color:var(--red);font-weight:bold;letter-spacing:.15em;padding:6px 16px;transform:rotate(-8deg);font-size:1.5rem;margin:10px 0;animation:slam .5s ease both}
+@keyframes slam{from{transform:rotate(-8deg) scale(3);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
+.contract{text-align:left;border-top:1px solid var(--green);border-bottom:1px solid var(--green);padding:10px 0;margin:12px 0;font-size:.95rem}
+.contract li{margin:.35rem 0}
+.sig{display:flex;gap:14px;margin-top:22px;font-size:.8rem}
+.sig div{flex:1;border-top:1px solid var(--ink);padding-top:4px}
+.msg{min-height:1.5em;color:var(--red);font-style:italic;margin-top:6px}
+.h{position:fixed;bottom:-40px;font-size:1.6rem;pointer-events:none;animation:up 5s linear forwards}
+@keyframes up{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+a.btn{display:block;margin:10px auto 0;width:min(100%,340px);padding:12px 20px;border:2px solid var(--gold);border-radius:4px;color:var(--ink);text-decoration:none}
+@media print{
+  :root{--bg:#fff;--card:#fff;--ink:#000;--green:#2f4a3a}
+  body{padding:0;display:block}
+  #app{box-shadow:none;max-width:none;border-width:4px}
+  .noprint,.h{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+  var EMAIL="omarslax404@gmail.com";
+  var app=document.getElementById("app");
+  var ans={place:"",date:"",time:""};
+  var WING='<svg class="wing" viewBox="0 0 100 56" aria-hidden="true"><path d="M50 52C38 40 22 34 4 34c6-12 18-22 36-24-8 6-12 12-14 18 8-4 16-6 24-6zM50 52c12-12 28-18 46-18-6-12-18-22-36-24 8 6 12 12 14 18-8-4-16-6-24-6z"/></svg>';
+
+  function hearts(n){
+    var i;for(i=0;i<n;i++){(function(i){setTimeout(function(){
+      var h=document.createElement("div");h.className="h";
+      h.textContent=["\u2665","\uD83D\uDC97","\u2694\uFE0F"][Math.floor(Math.random()*3)];
+      h.style.left=(Math.random()*95)+"vw";
+      document.body.appendChild(h);setTimeout(function(){h.remove()},5500);
+    },i*220)})(i)}
+  }
+
+  function show(html){app.innerHTML=WING+html;app.className="fade";void app.offsetWidth;}
+
+  function dodgeBtn(container,msgs,onYes){
+    var n=0,b=document.createElement("button");
+    b.className="ghost dodge";b.textContent="No";
+    var m=document.createElement("div");m.className="msg";
+    function run(e){
+      e.preventDefault();
+      if(n>=msgs.length){onYes();return}
+      var dx=(Math.random()*160-80),dy=(Math.random()*90-45);
+      b.style.transform="translate("+dx+"px,"+dy+"px)";
+      m.textContent=msgs[n];n++;
+      if(n>=msgs.length){b.textContent="Yes";b.className="dodge";b.style.transform="none"}
+    }
+    b.addEventListener("mouseenter",function(e){if(n<msgs.length)run(e)});
+    b.addEventListener("touchstart",function(e){if(n<msgs.length)run(e)},{passive:false});
+    b.addEventListener("click",run);
+    container.appendChild(b);container.parentNode.appendChild(m);
+  }
+
+  function s0(){
+    show('<p class="tag">Official Summons \u00B7 Case No. 0001</p><h1>Sabrina, Esq.</h1>'+
+    '<p>You are hereby summoned to a hearing of the utmost importance.</p>'+
+    '<p class="mini">Defendant: Omar. Charges: being way too into the plaintiff. Failure to appear will result in being thought about constantly.</p>'+
+    '<div class="btns"><button id="go">Enter the courtroom</button></div>');
+    document.getElementById("go").onclick=s1;
+  }
+
+  function s1(){
+    show('<p class="tag">Question 1 of 4</p><h1>Do you want me?</h1>'+
+    '<p class="mini">The court advises you to answer carefully. The court is biased.</p>'+
+    '<div><div class="btns" id="b"><button id="y">Yes</button></div></div>');
+    document.getElementById("y").onclick=function(){s2("Sustained. Excellent choice, counselor.")};
+    dodgeBtn(document.getElementById("b"),
+      ["Objection! Overruled.","Nice try. The No button has fled.","Even Eren couldn\u2019t run that far.","This is not a democracy. It\u2019s a hearing.","Fine, I changed it for you."],
+      function(){s2("The court thanks you for your honesty.")});
+  }
+
+  function s2(note){
+    show('<p class="tag">Question 2 of 4</p><h1>Should we go out?</h1>'+
+    '<p class="mini">'+note+'</p>'+
+    '<div><div class="btns" id="b"><button id="y1">Yes, let\u2019s go out</button><button id="y2" class="ghost">Yes, but make it titan-sized</button></div></div>');
+    document.getElementById("y1").onclick=s3;document.getElementById("y2").onclick=s3;
+    dodgeBtn(document.getElementById("b"),
+      ["Objection denied. By the judge. Who is me.","Tatakae! Fight for the right answer.","Remember: you\u2019re a lawyer. Think of the precedent.","Shinzo wo sasageyo! (Dedicate your heart!)"],
+      s3);
+  }
+
+  function s3(){
+    var opts=["Ramen, then an anime episode","Gym date (I\u2019ll spot you, you\u2019ll still win)","Fancy dinner, no titans allowed","Attack on Titan marathon with snacks"];
+    var h='<p class="tag">Question 3 of 4</p><h1>Where is our first mission?</h1><div class="btns">';
+    opts.forEach(function(o,i){h+='<button class="ghost p" data-i="'+i+'">'+o+'</button>'});
+    h+='</div>';show(h);
+    var bs=app.querySelectorAll(".p");
+    Array.prototype.forEach.call(bs,function(b){b.onclick=function(){ans.place=opts[+b.getAttribute("data-i")];s4()}});
+  }
+
+  function s4(){
+    show('<p class="tag">Question 4 of 4</p><h1>Pick a date</h1>'+
+    '<p class="mini">Any date works. The only wrong answer is none.</p>'+
+    '<div class="btns"><input type="date" id="d" min="2026-12-16">'+
+    '<button class="ghost t">After work</button><button class="ghost t">Weekend, post-gym</button><button class="ghost t">Whenever you say</button>'+
+    '<button id="ok" disabled>Seal the verdict</button></div>');
+    var d=document.getElementById("d"),ok=document.getElementById("ok"),ts=app.querySelectorAll(".t");
+    function chk(){ok.disabled=!(d.value&&ans.time)}
+    d.onchange=chk;
+    Array.prototype.forEach.call(ts,function(t){t.onclick=function(){
+      Array.prototype.forEach.call(ts,function(x){x.style.background="transparent"});
+      t.style.background="var(--gold)";t.style.color="#000";
+      ans.time=t.textContent;chk();
+    }});
+    ok.onclick=function(){ans.date=d.value;s5()};
+  }
+
+  function nice(d){
+    var p=d.split("-"),M=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    return M[+p[1]-1]+" "+(+p[2])+", "+p[0];
+  }
+
+  function s5(){
+    var when=nice(ans.date);
+    var body="Verdict received. Sabrina agreed: "+when+" ("+ans.time+"), mission: "+ans.place+". No take-backs.";
+    show('<p class="tag">Case closed</p><h1>VERDICT</h1><div class="stamp">YES</div>'+
+    '<p>The court finds the defendant (Omar) <b>fully approved</b> for one (1) date with the plaintiff.</p>'+
+    '<ul class="contract"><li><b>Plaintiff:</b> Sabrina, Esq.</li><li><b>Date:</b> '+when+'</li><li><b>Time:</b> '+ans.time+'</li><li><b>Mission:</b> '+ans.place+'</li>'+
+    '<li><b>Terms:</b> No backing out. Titans are not an excuse.</li></ul>'+
+    '<div class="sig"><div>Sabrina, Esq.</div><div>Omar (defendant)</div></div>'+
+    '<p class="mini noprint" style="margin-top:16px">Print this (Ctrl+P), sign it, frame it.</p>'+
+    '<a class="btn noprint" href="mailto:'+EMAIL+'?subject='+encodeURIComponent("The verdict is in")+'&body='+encodeURIComponent(body)+'">Send the verdict to Omar</a>');
+    hearts(25);
+  }
+  s0();
+})();
+</script>
+</body>
+</html>
